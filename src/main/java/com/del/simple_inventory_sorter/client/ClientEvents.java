@@ -21,16 +21,17 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = SimpleInventorySorter.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SimpleInventorySorter.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
     private record Placed(List<Slot> group, List<SortButton> buttons, int minY, int maxX) {
     }
@@ -203,7 +204,7 @@ public final class ClientEvents {
         if (connection == null) {
             return;
         }
-        if (!Network.isServerPresent(connection.getConnection())) {
+        if (!Network.isServerPresent(connection)) {
             MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
             if (gameMode != null) {
                 ClickSorter.sort(menu, current, mode, ClientEvents::ranks,
@@ -220,6 +221,6 @@ public final class ClientEvents {
             rankValues[i] = entry.getIntValue();
             i++;
         }
-        Network.CHANNEL.sendToServer(new SortRequestPacket(menu.containerId, anchor.index, mode, rankSlots, rankValues));
+        PacketDistributor.sendToServer(new SortRequestPacket(menu.containerId, anchor.index, mode, rankSlots, rankValues));
     }
 }

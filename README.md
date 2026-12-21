@@ -1,6 +1,6 @@
 # Simple Inventory Sorter
 
-A lightweight Forge mod for Minecraft 1.20.1 that adds sort buttons to inventories and containers, in the style of Inventory Tweaks.
+A lightweight NeoForge mod for Minecraft 1.21.1 that adds sort buttons to inventories and containers, in the style of Inventory Tweaks.
 
 ## Features
 
@@ -24,8 +24,8 @@ Singleplayer only needs the client installation.
 
 ## Requirements
 
-- Minecraft 1.20.1
-- Forge 47.0.0 or newer
+- Minecraft 1.21.1
+- NeoForge 21.1.1 or newer
 
 ## Configuration
 
@@ -41,7 +41,7 @@ Screens are identified by their menu type ID, for example `minecraft:generic_9x3
 
 ## Building
 
-Requires JDK 17.
+Requires JDK 21.
 
 ```
 ./gradlew build

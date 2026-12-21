@@ -4,16 +4,12 @@ import com.del.simple_inventory_sorter.SimpleInventorySorter;
 import com.del.simple_inventory_sorter.sort.SortMode;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = SimpleInventorySorter.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class KeyBindings {
     private static final String CATEGORY = "key.categories." + SimpleInventorySorter.MOD_ID;
     private static final Map<SortMode, KeyMapping> KEYS = new EnumMap<>(SortMode.class);
@@ -32,7 +28,6 @@ public final class KeyBindings {
         return KEYS.get(mode);
     }
 
-    @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         KEYS.values().forEach(event::register);
     }

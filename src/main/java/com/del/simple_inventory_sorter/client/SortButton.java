@@ -13,7 +13,6 @@ public class SortButton extends AbstractButton {
     public static final int SIZE = 10;
     public static final int GAP = 2;
 
-    private static final int HALF = SIZE / 2;
     private static final int COLOR_NORMAL = 0xFFE0E0E0;
     private static final int COLOR_HOVER = 0xFFFFFFA0;
     private static final int COLOR_INACTIVE = 0xFFA0A0A0;
@@ -35,14 +34,12 @@ public class SortButton extends AbstractButton {
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int v = !active ? 46 : isHovered() ? 86 : 66;
         int x = getX();
         int y = getY();
         RenderSystem.enableBlend();
-        graphics.blit(WIDGETS_LOCATION, x, y, 1, v + 1, HALF, HALF);
-        graphics.blit(WIDGETS_LOCATION, x + HALF, y, 199 - HALF, v + 1, HALF, HALF);
-        graphics.blit(WIDGETS_LOCATION, x, y + HALF, 1, v + 19 - HALF, HALF, HALF);
-        graphics.blit(WIDGETS_LOCATION, x + HALF, y + HALF, 199 - HALF, v + 19 - HALF, HALF, HALF);
+        graphics.enableScissor(x, y, x + SIZE, y + SIZE);
+        graphics.blitSprite(SPRITES.get(active, isHovered()), x - 1, y - 1, SIZE + 2, SIZE + 2);
+        graphics.disableScissor();
 
         int color = !active ? COLOR_INACTIVE : isHovered() ? COLOR_HOVER : COLOR_NORMAL;
         switch (mode) {

@@ -2,13 +2,16 @@ package com.del.simple_inventory_sorter.sort;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -16,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 public final class Sorter {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -97,7 +99,7 @@ public final class Sorter {
             int rank = ranks.getOrDefault(slot.index, UNRANKED);
             Kind found = null;
             for (Kind kind : kinds) {
-                if (ItemStack.isSameItemSameTags(kind.proto, stack)) {
+                if (ItemStack.isSameItemSameComponents(kind.proto, stack)) {
                     found = kind;
                     break;
                 }
@@ -188,7 +190,7 @@ public final class Sorter {
         for (Kind kind : kinds) {
             long placed = 0;
             for (ItemStack stack : result) {
-                if (!stack.isEmpty() && ItemStack.isSameItemSameTags(kind.proto, stack)) {
+                if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(kind.proto, stack)) {
                     placed += stack.getCount();
                 }
             }
@@ -247,24 +249,24 @@ public final class Sorter {
     }
 
     static int compareSameItem(ItemStack a, ItemStack b) {
-        int c = Boolean.compare(b.hasCustomHoverName(), a.hasCustomHoverName());
+        int c = Boolean.compare(b.has(DataComponents.CUSTOM_NAME), a.has(DataComponents.CUSTOM_NAME));
         if (c != 0) {
             return c;
         }
-        Map<Enchantment, Integer> enchA = EnchantmentHelper.getEnchantments(a);
-        Map<Enchantment, Integer> enchB = EnchantmentHelper.getEnchantments(b);
+        ItemEnchantments enchA = EnchantmentHelper.getEnchantmentsForCrafting(a);
+        ItemEnchantments enchB = EnchantmentHelper.getEnchantmentsForCrafting(b);
         c = Integer.compare(enchB.size(), enchA.size());
         if (c != 0) {
             return c;
         }
         if (!enchA.isEmpty()) {
-            Map.Entry<Enchantment, Integer> topA = highest(enchA);
-            Map.Entry<Enchantment, Integer> topB = highest(enchB);
+            Object2IntMap.Entry<Holder<Enchantment>> topA = highest(enchA);
+            Object2IntMap.Entry<Holder<Enchantment>> topB = highest(enchB);
             c = enchantmentId(topA.getKey()).compareTo(enchantmentId(topB.getKey()));
             if (c != 0) {
                 return c;
             }
-            c = Integer.compare(topB.getValue(), topA.getValue());
+            c = Integer.compare(topB.getIntValue(), topA.getIntValue());
             if (c != 0) {
                 return c;
             }
@@ -277,27 +279,21 @@ public final class Sorter {
         if (c != 0) {
             return c;
         }
-        return tagString(a).compareTo(tagString(b));
+        return a.getComponentsPatch().toString().compareTo(b.getComponentsPatch().toString());
     }
 
-    private static Map.Entry<Enchantment, Integer> highest(Map<Enchantment, Integer> enchantments) {
-        Map.Entry<Enchantment, Integer> best = null;
-        for (Map.Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
-            if (best == null || entry.getValue() > best.getValue()
-                    || (entry.getValue().equals(best.getValue()) && enchantmentId(entry.getKey()).compareTo(enchantmentId(best.getKey())) < 0)) {
+    private static Object2IntMap.Entry<Holder<Enchantment>> highest(ItemEnchantments enchantments) {
+        Object2IntMap.Entry<Holder<Enchantment>> best = null;
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+            if (best == null || entry.getIntValue() > best.getIntValue()
+                    || (entry.getIntValue() == best.getIntValue() && enchantmentId(entry.getKey()).compareTo(enchantmentId(best.getKey())) < 0)) {
                 best = entry;
             }
         }
         return best;
     }
 
-    private static String enchantmentId(Enchantment enchantment) {
-        ResourceLocation id = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
-        return id == null ? "" : id.toString();
-    }
-
-    private static String tagString(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null ? "" : tag.toString();
+    private static String enchantmentId(Holder<Enchantment> enchantment) {
+        return enchantment.unwrapKey().map(key -> key.location().toString()).orElse("");
     }
 }

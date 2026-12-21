@@ -109,7 +109,7 @@ public final class ScreenTargets {
 
     static boolean isStorageGrid(List<Slot> group) {
         Object key = SlotGroups.keyOf(group.get(0));
-        if (key instanceof CraftingContainer || key instanceof ResultContainer || !(key instanceof Container || key instanceof net.minecraftforge.items.IItemHandler)) {
+        if (key instanceof CraftingContainer || key instanceof ResultContainer || !(key instanceof Container || key instanceof net.neoforged.neoforge.items.IItemHandler)) {
             return false;
         }
         if (group.size() % 9 != 0) {

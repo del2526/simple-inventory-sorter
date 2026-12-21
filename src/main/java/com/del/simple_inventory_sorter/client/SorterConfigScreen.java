@@ -56,7 +56,7 @@ public class SorterConfigScreen extends Screen {
         list = new OptionList(minecraft);
         rebuild();
         list.setScrollAmount(scroll);
-        addWidget(list);
+        addRenderableWidget(list);
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose())
                 .bounds(width / 2 - 155, height - 27, 150, 20).build());
         doneButton = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> save())
@@ -152,15 +152,13 @@ public class SorterConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        list.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
     }
 
     private class OptionList extends ContainerObjectSelectionList<Row> {
         OptionList(Minecraft minecraft) {
-            super(minecraft, SorterConfigScreen.this.width, SorterConfigScreen.this.height, 24, SorterConfigScreen.this.height - 32, 24);
+            super(minecraft, SorterConfigScreen.this.width, SorterConfigScreen.this.height - 56, 24, 24);
         }
 
         void clear() {

@@ -4,19 +4,17 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.CreativeModeTabRegistry;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
+import net.neoforged.neoforge.event.EventHooks;
 import org.slf4j.Logger;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -25,15 +23,13 @@ import java.util.Map;
 public final class CreativeOrder {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private record StackKey(Item item, CompoundTag tag) {
+    private record StackKey(Item item, DataComponentPatch components) {
     }
 
     private static Map<Item, Integer> itemRanks = Map.of();
     private static Map<StackKey, Integer> exactRanks = Map.of();
     private static CreativeModeTab.ItemDisplayParameters builtFor;
     private static Field generatorField;
-    private static MethodHandle buildHook;
-    private static boolean buildHookResolved;
 
     private CreativeOrder() {
     }
@@ -57,33 +53,14 @@ public final class CreativeOrder {
 
     private static Field generatorField() {
         if (generatorField == null) {
-            for (String name : new String[]{"f_256824_", "displayItemsGenerator"}) {
-                try {
-                    Field field = CreativeModeTab.class.getDeclaredField(name);
-                    field.setAccessible(true);
-                    generatorField = field;
-                    break;
-                } catch (NoSuchFieldException ignored) {
-                }
+            try {
+                Field field = CreativeModeTab.class.getDeclaredField("displayItemsGenerator");
+                field.setAccessible(true);
+                generatorField = field;
+            } catch (NoSuchFieldException | RuntimeException ignored) {
             }
         }
         return generatorField;
-    }
-
-    private static MethodHandle buildHook() {
-        if (!buildHookResolved) {
-            buildHookResolved = true;
-            MethodType type = MethodType.methodType(void.class, CreativeModeTab.class, ResourceKey.class,
-                    CreativeModeTab.DisplayItemsGenerator.class, CreativeModeTab.ItemDisplayParameters.class, CreativeModeTab.Output.class);
-            for (String owner : new String[]{"net.minecraftforge.common.ForgeHooks", "net.minecraftforge.client.ForgeHooksClient"}) {
-                try {
-                    buildHook = MethodHandles.publicLookup().findStatic(Class.forName(owner), "onCreativeModeTabBuildContents", type);
-                    break;
-                } catch (ReflectiveOperationException ignored) {
-                }
-            }
-        }
-        return buildHook;
     }
 
     private static void build(CreativeModeTab.ItemDisplayParameters params) {
@@ -111,20 +88,13 @@ public final class CreativeOrder {
                     return;
                 }
                 items.putIfAbsent(stack.getItem(), index[0]);
-                exact.putIfAbsent(new StackKey(stack.getItem(), stack.getTag()), index[0]);
+                exact.putIfAbsent(new StackKey(stack.getItem(), stack.getComponentsPatch()), index[0]);
                 index[0]++;
             };
             try {
                 CreativeModeTab.DisplayItemsGenerator generator = (CreativeModeTab.DisplayItemsGenerator) field.get(tab);
-                MethodHandle hook = buildHook();
-                if (hook != null) {
-                    hook.invoke(tab, key, generator, params, output);
-                } else {
-                    generator.accept(params, output);
-                }
-            } catch (VirtualMachineError e) {
-                throw e;
-            } catch (Throwable e) {
+                EventHooks.onCreativeModeTabBuildContents(tab, key, generator, params, output);
+            } catch (RuntimeException | IllegalAccessException e) {
                 LOGGER.warn("Failed to read creative tab {} for sort order", key.location(), e);
             }
         }
@@ -133,7 +103,7 @@ public final class CreativeOrder {
     }
 
     public static int rankOf(ItemStack stack) {
-        Integer rank = exactRanks.get(new StackKey(stack.getItem(), stack.getTag()));
+        Integer rank = exactRanks.get(new StackKey(stack.getItem(), stack.getComponentsPatch()));
         if (rank == null) {
             rank = itemRanks.get(stack.getItem());
         }

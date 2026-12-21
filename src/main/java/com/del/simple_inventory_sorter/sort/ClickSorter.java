@@ -64,7 +64,7 @@ public final class ClickSorter {
             }
             boolean known = false;
             for (ItemStack kind : kinds) {
-                if (ItemStack.isSameItemSameTags(kind, stack)) {
+                if (ItemStack.isSameItemSameComponents(kind, stack)) {
                     known = true;
                     break;
                 }
@@ -113,7 +113,7 @@ public final class ClickSorter {
                 }
                 for (int j = group.size() - 1; j > i; j--) {
                     Slot b = group.get(j);
-                    if (isPartial(b) && ItemStack.isSameItemSameTags(a.getItem(), b.getItem())) {
+                    if (isPartial(b) && ItemStack.isSameItemSameComponents(a.getItem(), b.getItem())) {
                         first = a;
                         last = b;
                         break;
@@ -137,7 +137,7 @@ public final class ClickSorter {
     }
 
     private static boolean exact(ItemStack a, ItemStack b) {
-        return ItemStack.isSameItemSameTags(a, b) && a.getCount() == b.getCount();
+        return ItemStack.isSameItemSameComponents(a, b) && a.getCount() == b.getCount();
     }
 
     private static boolean sameStacks(Sorter.Plan plan) {
@@ -197,7 +197,7 @@ public final class ClickSorter {
             if (current.isEmpty()) {
                 counter.click(source);
                 counter.click(slot);
-            } else if (!ItemStack.isSameItemSameTags(current, target)) {
+            } else if (!ItemStack.isSameItemSameComponents(current, target)) {
                 counter.click(source);
                 counter.click(slot);
                 counter.click(source);

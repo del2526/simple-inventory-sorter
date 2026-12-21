@@ -1,23 +1,23 @@
 package com.del.simple_inventory_sorter.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
 public final class ClientConfig {
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue SHOW_SORT;
-    public static final ForgeConfigSpec.BooleanValue SHOW_COLUMNS;
-    public static final ForgeConfigSpec.BooleanValue SHOW_ROWS;
-    public static final ForgeConfigSpec.BooleanValue SHOW_PLAYER_INVENTORY_IN_CONTAINERS;
-    public static final ForgeConfigSpec.IntValue OFFSET_X;
-    public static final ForgeConfigSpec.IntValue OFFSET_Y;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SCREEN_OFFSETS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_SCREENS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FORCED_SCREENS;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue SHOW_SORT;
+    public static final ModConfigSpec.BooleanValue SHOW_COLUMNS;
+    public static final ModConfigSpec.BooleanValue SHOW_ROWS;
+    public static final ModConfigSpec.BooleanValue SHOW_PLAYER_INVENTORY_IN_CONTAINERS;
+    public static final ModConfigSpec.IntValue OFFSET_X;
+    public static final ModConfigSpec.IntValue OFFSET_Y;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SCREEN_OFFSETS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_SCREENS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FORCED_SCREENS;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("buttons");
         SHOW_SORT = builder
@@ -45,7 +45,7 @@ public final class ClientConfig {
         SCREEN_OFFSETS = builder
                 .comment("Additional offsets for specific screens, format: \"screen_id=x,y\"",
                         "Example: [\"minecraft:generic_9x3=0,-2\"]")
-                .defineListAllowEmpty(List.of("screenOffsets"), () -> List.of(), o -> o instanceof String s && ScreenOffset.parse(s) != null);
+                .defineListAllowEmpty("screenOffsets", () -> List.of(), () -> "", o -> o instanceof String s && ScreenOffset.parse(s) != null);
         builder.pop();
 
         builder.push("screens");
@@ -55,11 +55,11 @@ public final class ClientConfig {
                         "  minecraft:inventory (player inventory), minecraft:generic_9x3 (chest, barrel, ender chest),",
                         "  minecraft:generic_9x6 (large chest), minecraft:shulker_box",
                         "Screens without a menu type are identified by the screen class name")
-                .defineListAllowEmpty(List.of("excluded"), () -> List.of(), o -> o instanceof String);
+                .defineListAllowEmpty("excluded", () -> List.of(), () -> "", o -> o instanceof String);
         FORCED_SCREENS = builder
                 .comment("Screens where every sortable slot group gets buttons, even if it is not detected automatically",
                         "Only slots that accept any item are sorted; special slots are left untouched")
-                .defineListAllowEmpty(List.of("forced"), () -> List.of(), o -> o instanceof String);
+                .defineListAllowEmpty("forced", () -> List.of(), () -> "", o -> o instanceof String);
         builder.pop();
 
         SPEC = builder.build();
